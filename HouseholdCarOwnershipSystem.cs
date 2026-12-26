@@ -16,6 +16,7 @@ using Game.SceneFlow;
 using Game.Simulation;
 using Game.Tools;
 using Game.Vehicles;
+using Game.Zones;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -28,6 +29,24 @@ namespace MultiCarHouseholds
     public sealed class HouseholdCarOwnershipSystem : GameSystemBase
     {
         public const int kUpdatesPerDay = 16;
+
+        private readonly struct DriverKey : IComparable<DriverKey>
+        {
+            public readonly short BirthDay;
+            public readonly ushort PseudoRandom;
+
+            public DriverKey(short birthDay, ushort pseudoRandom)
+            {
+                BirthDay = birthDay;
+                PseudoRandom = pseudoRandom;
+            }
+
+            public int CompareTo(DriverKey other)
+            {
+                int cmp = BirthDay.CompareTo(other.BirthDay);
+                return cmp != 0 ? cmp : PseudoRandom.CompareTo(other.PseudoRandom);
+            }
+        }
 
         private enum StatsState
         {
@@ -62,12 +81,12 @@ namespace MultiCarHouseholds
         private static int s_SearchDrivers;
         private static int s_SearchCars;
         private static int s_SearchOnRoad;
+        private static ZoneDensity s_SearchDensity = ZoneDensity.Low;
 
+        public static bool IsStatsReady => s_StatsState == StatsState.Ready;
         public static bool HasSelectedHousehold => s_SearchState == SearchState.Found;
 
-        public static string SearchViewHint => Loc(LocaleKeys.SearchViewHintValue, "Click \"Resume Game\"");
-
-        public static string StatsSummary
+        public static string StatsStatus
         {
             get
             {
@@ -78,21 +97,14 @@ namespace MultiCarHouseholds
                     case StatsState.Error:
                         return Loc(LocaleKeys.StatsError, "Stats error (see log)");
                     case StatsState.Ready:
-                        CultureInfo culture = GetActiveCulture();
-                        float avg = s_Settled > 0 ? (float)s_TotalCars / s_Settled : 0f;
-                        return string.Format(
-                            culture,
-                            Loc(LocaleKeys.StatsSummaryFormat, "Households: {0} · Cars: {1} · Ratio: {2}"),
-                            s_Settled.ToString("N0", culture),
-                            s_TotalCars.ToString("N0", culture),
-                            avg.ToString("0.00", culture));
+                        return string.Empty;
                     default:
                         return Loc(LocaleKeys.StatsClickRefresh, "Click \"Refresh Statistics\"");
                 }
             }
         }
 
-        public static string StatsDistribution
+        public static string StatsHouseholds
         {
             get
             {
@@ -102,36 +114,68 @@ namespace MultiCarHouseholds
                 }
 
                 CultureInfo culture = GetActiveCulture();
-                return string.Format(
-                    culture,
-                    Loc(LocaleKeys.StatsDistributionFormat, "0 cars: {0} · 1 car: {1} · 2 cars: {2} · 3+: {3}"),
-                    s_C0.ToString("N0", culture),
-                    s_C1.ToString("N0", culture),
-                    s_C2.ToString("N0", culture),
-                    s_C3Plus.ToString("N0", culture));
+                return s_Settled.ToString("N0", culture);
             }
         }
 
-        public static string StatsSession
+        public static string StatsTotalCars
+        {
+            get
+            {
+                if (s_StatsState != StatsState.Ready)
+                {
+                    return "—";
+                }
+
+                CultureInfo culture = GetActiveCulture();
+                return s_TotalCars.ToString("N0", culture);
+            }
+        }
+
+        public static string StatsAverageCars
+        {
+            get
+            {
+                if (s_StatsState != StatsState.Ready)
+                {
+                    return "—";
+                }
+
+                CultureInfo culture = GetActiveCulture();
+                float avg = s_Settled > 0 ? (float)s_TotalCars / s_Settled : 0f;
+                return avg.ToString("0.00", culture);
+            }
+        }
+
+        public static string StatsCars0 => FormatDistributionRow(s_C0);
+        public static string StatsCars1 => FormatDistributionRow(s_C1);
+        public static string StatsCars2 => FormatDistributionRow(s_C2);
+        public static string StatsCars3Plus => FormatDistributionRow(s_C3Plus);
+
+        public static string StatsSessionFlow
         {
             get
             {
                 CultureInfo culture = GetActiveCulture();
-                if (s_LastBaseCarPrice > 0)
-                {
-                    return string.Format(
-                        culture,
-                        Loc(LocaleKeys.StatsSessionWithPriceFormat, "Bought: +{0} · Sold: -{1} · Car price: ${2}"),
-                        s_TotalSessionBought.ToString("N0", culture),
-                        s_TotalSessionSold.ToString("N0", culture),
-                        s_LastBaseCarPrice.ToString("N0", culture));
-                }
-
                 return string.Format(
                     culture,
-                    Loc(LocaleKeys.StatsSessionNoPriceFormat, "Bought: +{0} · Sold: -{1}"),
+                    "+{0} / -{1}",
                     s_TotalSessionBought.ToString("N0", culture),
                     s_TotalSessionSold.ToString("N0", culture));
+            }
+        }
+
+        public static string StatsMarketPrice
+        {
+            get
+            {
+                if (s_LastBaseCarPrice <= 0)
+                {
+                    return "—";
+                }
+
+                CultureInfo culture = GetActiveCulture();
+                return string.Format(culture, "${0}", s_LastBaseCarPrice.ToString("N0", culture));
             }
         }
 
@@ -150,19 +194,36 @@ namespace MultiCarHouseholds
                             Loc(LocaleKeys.SearchNotFoundFormat, "No households with {0}+ cars found yet"),
                             s_SearchMinCars);
                     case SearchState.Found:
-                        return string.Format(
-                            culture,
-                            Loc(LocaleKeys.SearchFoundFormat, "Drivers: {0} · Cars: {1} (on the road: {2})"),
-                            s_SearchDrivers,
-                            s_SearchCars,
-                            s_SearchOnRoad);
+                        return Loc(LocaleKeys.SearchFound, "Household selected");
                     case SearchState.Error:
                         return Loc(LocaleKeys.SearchError, "Search error (see log)");
                     default:
-                        return Loc(LocaleKeys.SearchIdle, "Click a search button below");
+                        return Loc(LocaleKeys.SearchIdle, "Click a search button above");
                 }
             }
         }
+
+        public static string SearchDrivers => s_SearchDrivers.ToString("N0", GetActiveCulture());
+        public static string SearchCars => s_SearchCars.ToString("N0", GetActiveCulture());
+        public static string SearchOnRoad => s_SearchOnRoad.ToString("N0", GetActiveCulture());
+
+        public static string SearchBuildingDensity
+        {
+            get
+            {
+                switch (s_SearchDensity)
+                {
+                    case ZoneDensity.Medium:
+                        return Loc(LocaleKeys.DensityMedium, "Medium");
+                    case ZoneDensity.High:
+                        return Loc(LocaleKeys.DensityHigh, "High");
+                    default:
+                        return Loc(LocaleKeys.DensityLow, "Low");
+                }
+            }
+        }
+
+        public static string SearchViewHint => Loc(LocaleKeys.SearchViewHintValue, "Click \"Resume Game\"");
 
         private SimulationSystem m_SimulationSystem;
         private EndFrameBarrier m_EndFrameBarrier;
@@ -173,6 +234,8 @@ namespace MultiCarHouseholds
         private EntityQuery m_HouseholdQuery;
         private EntityQuery m_VehiclePrefabQuery;
         private EntityQuery m_DealerQuery;
+
+        private readonly List<DriverKey> m_DriverKeysScratch = new List<DriverKey>(8);
 
         private int m_CycleCounter;
         private int m_LoggedBought;
@@ -343,14 +406,15 @@ namespace MultiCarHouseholds
                     }
 
                     DynamicBuffer<HouseholdCitizen> citizens = EntityManager.GetBuffer<HouseholdCitizen>(household);
-                    int driversCount = CountDrivers(citizens, settings.IncludeTeens, ref healthProblems);
-                    if (driversCount <= 0)
+                    CollectDrivers(citizens, settings.IncludeTeens, ref healthProblems, m_DriverKeysScratch);
+                    if (m_DriverKeysScratch.Count <= 0)
                     {
                         continue;
                     }
 
-                    int carsCount = CountMotorCars(household, out _);
-                    int targetCars = CalculateTargetCars(household, driversCount, settings);
+                    int carsCount = CountPersonalCars(household, out _);
+                    ZoneDensity density = GetBuildingDensity(homeProperty);
+                    int targetCars = CalculateTargetCars(m_DriverKeysScratch, carsCount, density, settings);
 
                     // 1) Buy a needed car
                     if (carsCount < targetCars && spawnedThisCycle < settings.MaxSpawnsPerCycle)
@@ -424,10 +488,11 @@ namespace MultiCarHouseholds
                         continue;
                     }
 
-                    // 2) Gradually sell a surplus parked car
-                    if (settings.SellSurplusChance > 0 && carsCount > targetCars && soldThisCycle < settings.MaxSpawnsPerCycle)
+                    // 2) Gradually sell a surplus parked car (never sells a household's sole 1st car)
+                    int sellFloor = math.max(1, targetCars);
+                    if (settings.SellSurplusChance > 0 && carsCount > sellFloor && soldThisCycle < settings.MaxSpawnsPerCycle)
                     {
-                        if (GetDeterministicPercent(household, 100 + carsCount) >= settings.SellSurplusChance)
+                        if (GetDeterministicPercent(m_DriverKeysScratch[0], 100 + carsCount) >= settings.SellSurplusChance)
                         {
                             continue;
                         }
@@ -538,7 +603,7 @@ namespace MultiCarHouseholds
                     }
 
                     settled++;
-                    int cars = CountMotorCars(hh, out _);
+                    int cars = CountPersonalCars(hh, out _);
                     totalCars += cars;
 
                     if (cars == 0) c0++;
@@ -583,7 +648,7 @@ namespace MultiCarHouseholds
                 bool includeTeens = settings != null && settings.IncludeTeens;
                 ComponentLookup<HealthProblem> healthProblems = GetComponentLookup<HealthProblem>(true);
 
-                List<(Entity Household, int Cars, int OnRoad, int Drivers)> candidates = new List<(Entity, int, int, int)>();
+                List<(Entity Household, Entity Home, int Cars, int OnRoad, int Drivers)> candidates = new List<(Entity, Entity, int, int, int)>();
 
                 using NativeArray<Entity> allHouseholds = m_HouseholdQuery.ToEntityArray(Allocator.Temp);
                 for (int i = 0; i < allHouseholds.Length; i++)
@@ -600,7 +665,7 @@ namespace MultiCarHouseholds
                         continue;
                     }
 
-                    int cars = CountMotorCars(hh, out int onRoad);
+                    int cars = CountPersonalCars(hh, out int onRoad);
                     if (cars < minCars)
                     {
                         continue;
@@ -608,7 +673,7 @@ namespace MultiCarHouseholds
 
                     DynamicBuffer<HouseholdCitizen> citizens = EntityManager.GetBuffer<HouseholdCitizen>(hh);
                     int drivers = CountDrivers(citizens, includeTeens, ref healthProblems);
-                    candidates.Add((hh, cars, onRoad, drivers));
+                    candidates.Add((hh, home, cars, onRoad, drivers));
                 }
 
                 if (candidates.Count == 0)
@@ -625,7 +690,7 @@ namespace MultiCarHouseholds
                     idx = (idx + 1) % candidates.Count;
                 }
 
-                (Entity household, int carsCount, int onRoadCount, int driversCount) = candidates[idx];
+                (Entity household, Entity homeBuilding, int carsCount, int onRoadCount, int driversCount) = candidates[idx];
                 m_LastSelectedHousehold = household;
 
                 ToolSystem toolSystem = World.GetExistingSystemManaged<ToolSystem>();
@@ -642,6 +707,7 @@ namespace MultiCarHouseholds
                 s_SearchDrivers = driversCount;
                 s_SearchCars = carsCount;
                 s_SearchOnRoad = onRoadCount;
+                s_SearchDensity = GetBuildingDensity(homeBuilding);
                 s_SearchState = SearchState.Found;
 
                 RefreshCityStatsInternal();
@@ -654,6 +720,87 @@ namespace MultiCarHouseholds
             finally
             {
                 m_HouseholdQuery.ResetFilter();
+            }
+        }
+
+        private ZoneDensity GetBuildingDensity(Entity homeProperty)
+        {
+            if (homeProperty == Entity.Null || !EntityManager.Exists(homeProperty) || !EntityManager.HasComponent<PrefabRef>(homeProperty))
+            {
+                return ZoneDensity.Low;
+            }
+
+            Entity prefab = EntityManager.GetComponentData<PrefabRef>(homeProperty).m_Prefab;
+            if (prefab == Entity.Null || !EntityManager.Exists(prefab))
+            {
+                return ZoneDensity.Low;
+            }
+
+            if (EntityManager.HasComponent<SpawnableBuildingData>(prefab))
+            {
+                Entity zonePrefab = EntityManager.GetComponentData<SpawnableBuildingData>(prefab).m_ZonePrefab;
+                if (zonePrefab != Entity.Null
+                    && EntityManager.Exists(zonePrefab)
+                    && EntityManager.HasComponent<ZoneData>(zonePrefab)
+                    && EntityManager.HasComponent<ZonePropertiesData>(zonePrefab))
+                {
+                    ZoneData zoneData = EntityManager.GetComponentData<ZoneData>(zonePrefab);
+                    if (zoneData.m_AreaType == Game.Zones.AreaType.Residential)
+                    {
+                        ZonePropertiesData zoneProperties = EntityManager.GetComponentData<ZonePropertiesData>(zonePrefab);
+                        return PropertyUtils.GetZoneDensity(zoneData, zoneProperties);
+                    }
+                }
+            }
+
+            if (EntityManager.HasComponent<BuildingPropertyData>(prefab))
+            {
+                int residentialProps = EntityManager.GetComponentData<BuildingPropertyData>(prefab).m_ResidentialProperties;
+                if (residentialProps <= 1)
+                {
+                    return ZoneDensity.Low;
+                }
+                if (residentialProps <= 20)
+                {
+                    return ZoneDensity.Medium;
+                }
+                return ZoneDensity.High;
+            }
+
+            return ZoneDensity.Low;
+        }
+
+        private void CollectDrivers(
+            DynamicBuffer<HouseholdCitizen> citizens,
+            bool includeTeens,
+            ref ComponentLookup<HealthProblem> healthProblems,
+            List<DriverKey> output)
+        {
+            output.Clear();
+            for (int i = 0; i < citizens.Length; i++)
+            {
+                Entity citizenEntity = citizens[i].m_Citizen;
+                if (!EntityManager.HasComponent<Citizen>(citizenEntity))
+                {
+                    continue;
+                }
+
+                if (CitizenUtils.IsDead(citizenEntity, ref healthProblems))
+                {
+                    continue;
+                }
+
+                Citizen citizen = EntityManager.GetComponentData<Citizen>(citizenEntity);
+                CitizenAge age = citizen.GetAge();
+                if (age == CitizenAge.Adult || age == CitizenAge.Elderly || (includeTeens && age == CitizenAge.Teen))
+                {
+                    output.Add(new DriverKey(citizen.m_BirthDay, citizen.m_PseudoRandom));
+                }
+            }
+
+            if (output.Count > 1)
+            {
+                output.Sort();
             }
         }
 
@@ -682,7 +829,7 @@ namespace MultiCarHouseholds
             return count;
         }
 
-        private int CountMotorCars(Entity household, out int onRoadCount)
+        private int CountPersonalCars(Entity household, out int onRoadCount)
         {
             onRoadCount = 0;
             if (!EntityManager.HasBuffer<OwnedVehicle>(household))
@@ -715,24 +862,60 @@ namespace MultiCarHouseholds
             return count;
         }
 
-        private static int CalculateTargetCars(Entity household, int driversCount, Settings settings)
+        private static int CalculateTargetCars(List<DriverKey> drivers, int currentCarsCount, ZoneDensity density, Settings settings)
         {
-            int target = 0;
-            for (int slot = 0; slot < driversCount; slot++)
-            {
-                int chance = slot == 0
-                    ? settings.FirstCarChance
-                    : (slot == 1 ? settings.SecondCarChance : settings.ThirdPlusCarChance);
+            int firstChance;
+            int secondChance;
+            int thirdPlusChance;
 
-                if (chance > 0 && GetDeterministicPercent(household, slot) < chance)
+            switch (density)
+            {
+                case ZoneDensity.Medium:
+                    firstChance = settings.MediumFirstCarChance;
+                    secondChance = settings.MediumSecondCarChance;
+                    thirdPlusChance = settings.MediumThirdPlusCarChance;
+                    break;
+                case ZoneDensity.High:
+                    firstChance = settings.HighFirstCarChance;
+                    secondChance = settings.HighSecondCarChance;
+                    thirdPlusChance = settings.HighThirdPlusCarChance;
+                    break;
+                default:
+                    firstChance = settings.FirstCarChance;
+                    secondChance = settings.SecondCarChance;
+                    thirdPlusChance = settings.ThirdPlusCarChance;
+                    break;
+            }
+
+            int target;
+            if (currentCarsCount >= 1)
+            {
+                // Household already owns at least 1 car; 1st slot is satisfied automatically
+                target = 1;
+            }
+            else if (firstChance > 0 && GetDeterministicPercent(drivers[0], 0) < firstChance)
+            {
+                target = 1;
+            }
+            else
+            {
+                return 0;
+            }
+
+            for (int slot = 1; slot < drivers.Count; slot++)
+            {
+                int chance = slot == 1 ? secondChance : thirdPlusChance;
+                if (chance > 0 && GetDeterministicPercent(drivers[slot], slot) < chance)
                 {
                     target++;
                 }
             }
 
-            if (target == driversCount && settings.ExtraCarChance > 0)
+            if (target == drivers.Count && settings.ExtraCarChance > 0)
             {
-                if (GetDeterministicPercent(household, 50) < settings.ExtraCarChance)
+                int extraCap = drivers.Count == 1 ? secondChance : thirdPlusChance;
+                int effectiveExtraChance = math.min(settings.ExtraCarChance, extraCap);
+                if (effectiveExtraChance > 0 && GetDeterministicPercent(drivers[0], 50) < effectiveExtraChance)
                 {
                     target++;
                 }
@@ -741,9 +924,10 @@ namespace MultiCarHouseholds
             return target;
         }
 
-        private static int GetDeterministicPercent(Entity household, int salt)
+        private static int GetDeterministicPercent(DriverKey driver, int salt)
         {
-            uint h = math.hash(new uint2((uint)household.Index + 1u, (uint)(salt * 2654435761u + 17u)));
+            uint seed = ((uint)(ushort)driver.BirthDay << 16) | driver.PseudoRandom;
+            uint h = math.hash(new uint2(seed + 1u, unchecked(((uint)salt) * 2654435761u + 17u)));
             return (int)(h % 100u);
         }
 
@@ -874,7 +1058,23 @@ namespace MultiCarHouseholds
             return false;
         }
 
-        private static string Loc(string key, string fallback)
+        private static string FormatDistributionRow(int count)
+        {
+            if (s_StatsState != StatsState.Ready)
+            {
+                return "—";
+            }
+
+            CultureInfo culture = GetActiveCulture();
+            float pct = s_Settled > 0 ? (count * 100f) / s_Settled : 0f;
+            return string.Format(
+                culture,
+                "{0} ({1}%)",
+                count.ToString("N0", culture),
+                pct.ToString("0.0", culture));
+        }
+
+        internal static string Loc(string key, string fallback)
         {
             var dict = GameManager.instance?.localizationManager?.activeDictionary;
             if (dict != null && dict.TryGetValue(key, out string value) && !string.IsNullOrEmpty(value))

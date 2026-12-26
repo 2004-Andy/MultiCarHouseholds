@@ -11,20 +11,25 @@ namespace MultiCarHouseholds
 {
     public static class LocaleKeys
     {
+        public const string PresetActiveUS = "MultiCarHouseholds.Preset.ActiveUS";
+        public const string PresetActiveEU = "MultiCarHouseholds.Preset.ActiveEU";
+        public const string PresetActiveMax = "MultiCarHouseholds.Preset.ActiveMax";
+        public const string PresetActiveCustom = "MultiCarHouseholds.Preset.ActiveCustom";
+
         public const string StatsClickRefresh = "MultiCarHouseholds.Stats.ClickRefresh";
         public const string StatsNoCity = "MultiCarHouseholds.Stats.NoCity";
         public const string StatsError = "MultiCarHouseholds.Stats.Error";
-        public const string StatsSummaryFormat = "MultiCarHouseholds.Stats.SummaryFormat";
-        public const string StatsDistributionFormat = "MultiCarHouseholds.Stats.DistributionFormat";
-        public const string StatsSessionWithPriceFormat = "MultiCarHouseholds.Stats.SessionWithPriceFormat";
-        public const string StatsSessionNoPriceFormat = "MultiCarHouseholds.Stats.SessionNoPriceFormat";
 
         public const string SearchIdle = "MultiCarHouseholds.Search.Idle";
         public const string SearchNoCity = "MultiCarHouseholds.Search.NoCity";
         public const string SearchNotFoundFormat = "MultiCarHouseholds.Search.NotFoundFormat";
-        public const string SearchFoundFormat = "MultiCarHouseholds.Search.FoundFormat";
+        public const string SearchFound = "MultiCarHouseholds.Search.Found";
         public const string SearchViewHintValue = "MultiCarHouseholds.Search.ViewHintValue";
         public const string SearchError = "MultiCarHouseholds.Search.Error";
+
+        public const string DensityLow = "MultiCarHouseholds.Density.Low";
+        public const string DensityMedium = "MultiCarHouseholds.Density.Medium";
+        public const string DensityHigh = "MultiCarHouseholds.Density.High";
     }
 
     public static class LocalizationLoader
@@ -236,18 +241,32 @@ namespace MultiCarHouseholds
             {
                 { m_Setting.GetSettingsLocaleID(), Get("SettingsTitle") },
 
+                // Tabs
+                { m_Setting.GetOptionTabLocaleID(Settings.kOwnershipTab), Get("Tab.Ownership") },
+                { m_Setting.GetOptionTabLocaleID(Settings.kSimulationTab), Get("Tab.Simulation") },
+                { m_Setting.GetOptionTabLocaleID(Settings.kDiagnosticsTab), Get("Tab.Diagnostics") },
+
+                // Groups
                 { m_Setting.GetOptionGroupLocaleID(Settings.kGeneralGroup), Get("Group.General") },
                 { m_Setting.GetOptionGroupLocaleID(Settings.kPresetsGroup), Get("Group.Presets") },
-                { m_Setting.GetOptionGroupLocaleID(Settings.kDiagnosticsGroup), Get("Group.Diagnostics") },
-                { m_Setting.GetOptionGroupLocaleID(Settings.kDemandGroup), Get("Group.Demand") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kDriversGroup), Get("Group.Drivers") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kLowDensityGroup), Get("Group.LowDensity") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kMediumDensityGroup), Get("Group.MediumDensity") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kHighDensityGroup), Get("Group.HighDensity") },
                 { m_Setting.GetOptionGroupLocaleID(Settings.kVehicleGroup), Get("Group.Vehicle") },
                 { m_Setting.GetOptionGroupLocaleID(Settings.kEconomyGroup), Get("Group.Economy") },
-                { m_Setting.GetOptionGroupLocaleID(Settings.kSellingGroup), Get("Group.Selling") },
                 { m_Setting.GetOptionGroupLocaleID(Settings.kPacingGroup), Get("Group.Pacing") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kCityStatsGroup), Get("Group.CityStats") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kDistributionGroup), Get("Group.Distribution") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kSessionGroup), Get("Group.Session") },
+                { m_Setting.GetOptionGroupLocaleID(Settings.kInspectorGroup), Get("Group.Inspector") },
 
+                // Tab 1: General & Presets
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.Enabled)), Get("Option.Enabled.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.Enabled)), Get("Option.Enabled.Desc") },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.ActivePresetStatus)), Get("Option.ActivePresetStatus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.ActivePresetStatus)), Get("Option.ActivePresetStatus.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.PresetUS)), Get("Option.PresetUS.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.PresetUS)), Get("Option.PresetUS.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.PresetEU)), Get("Option.PresetEU.Label") },
@@ -255,34 +274,37 @@ namespace MultiCarHouseholds
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.PresetMax)), Get("Option.PresetMax.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.PresetMax)), Get("Option.PresetMax.Desc") },
 
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsSummary)), Get("Option.StatsSummary.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsSummary)), Get("Option.StatsSummary.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsDistribution)), Get("Option.StatsDistribution.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsDistribution)), Get("Option.StatsDistribution.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsSession)), Get("Option.StatsSession.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsSession)), Get("Option.StatsSession.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.DiagnosticsStatus)), Get("Option.DiagnosticsStatus.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.DiagnosticsStatus)), Get("Option.DiagnosticsStatus.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchViewHint)), Get("Option.SearchViewHint.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchViewHint)), Get("Option.SearchViewHint.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.RefreshStats)), Get("Option.RefreshStats.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.RefreshStats)), Get("Option.RefreshStats.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SelectFamily2Plus)), Get("Option.SelectFamily2Plus.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SelectFamily2Plus)), Get("Option.SelectFamily2Plus.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SelectFamily3Plus)), Get("Option.SelectFamily3Plus.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SelectFamily3Plus)), Get("Option.SelectFamily3Plus.Desc") },
-
+                // Tab 1: Drivers & Surplus
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.IncludeTeens)), Get("Option.IncludeTeens.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.IncludeTeens)), Get("Option.IncludeTeens.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.ExtraCarChance)), Get("Option.ExtraCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.ExtraCarChance)), Get("Option.ExtraCarChance.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SellSurplusChance)), Get("Option.SellSurplusChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SellSurplusChance)), Get("Option.SellSurplusChance.Desc") },
+
+                // Tab 1: Low / Medium / High Density (shared clean labels & descriptions per slot)
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.FirstCarChance)), Get("Option.FirstCarChance.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.FirstCarChance)), Get("Option.FirstCarChance.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SecondCarChance)), Get("Option.SecondCarChance.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.SecondCarChance)), Get("Option.SecondCarChance.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.ThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.ThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.ExtraCarChance)), Get("Option.ExtraCarChance.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.ExtraCarChance)), Get("Option.ExtraCarChance.Desc") },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.MediumFirstCarChance)), Get("Option.FirstCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.MediumFirstCarChance)), Get("Option.FirstCarChance.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.MediumSecondCarChance)), Get("Option.SecondCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.MediumSecondCarChance)), Get("Option.SecondCarChance.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.MediumThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.MediumThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Desc") },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.HighFirstCarChance)), Get("Option.FirstCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.HighFirstCarChance)), Get("Option.FirstCarChance.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.HighSecondCarChance)), Get("Option.SecondCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.HighSecondCarChance)), Get("Option.SecondCarChance.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.HighThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.HighThirdPlusCarChance)), Get("Option.ThirdPlusCarChance.Desc") },
+
+                // Tab 2: Vehicle Models
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SelectionMode)), Get("Option.SelectionMode.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.SelectionMode)), Get("Option.SelectionMode.Desc") },
                 { m_Setting.GetEnumValueLocaleID(VehicleSelectionMode.RespectVehicleController), Get("Enum.RespectVehicleController") },
@@ -295,37 +317,84 @@ namespace MultiCarHouseholds
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.AllowTwoSeaters)), Get("Option.AllowTwoSeaters.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.AllowTwoSeaters)), Get("Option.AllowTwoSeaters.Desc") },
 
+                // Tab 2: Economy & Pacing
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.PricePercent)), Get("Option.PricePercent.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.PricePercent)), Get("Option.PricePercent.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.MinMoneyReserve)), Get("Option.MinMoneyReserve.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.MinMoneyReserve)), Get("Option.MinMoneyReserve.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SellRefundPercent)), Get("Option.SellRefundPercent.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SellRefundPercent)), Get("Option.SellRefundPercent.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.UseLocalDealers)), Get("Option.UseLocalDealers.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.UseLocalDealers)), Get("Option.UseLocalDealers.Desc") },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.AllowExternalImport)), Get("Option.AllowExternalImport.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.AllowExternalImport)), Get("Option.AllowExternalImport.Desc") },
 
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SellSurplusChance)), Get("Option.SellSurplusChance.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SellSurplusChance)), Get("Option.SellSurplusChance.Desc") },
-                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SellRefundPercent)), Get("Option.SellRefundPercent.Label") },
-                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SellRefundPercent)), Get("Option.SellRefundPercent.Desc") },
-
                 { m_Setting.GetOptionLabelLocaleID(nameof(Settings.MaxSpawnsPerCycle)), Get("Option.MaxSpawnsPerCycle.Label") },
                 { m_Setting.GetOptionDescLocaleID(nameof(Settings.MaxSpawnsPerCycle)), Get("Option.MaxSpawnsPerCycle.Desc") },
+
+                // Tab 3: Statistics & Inspector
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsStatus)), Get("Option.StatsStatus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsStatus)), Get("Option.StatsStatus.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsHouseholds)), Get("Option.StatsHouseholds.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsHouseholds)), Get("Option.StatsHouseholds.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsTotalCars)), Get("Option.StatsTotalCars.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsTotalCars)), Get("Option.StatsTotalCars.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsAverageCars)), Get("Option.StatsAverageCars.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsAverageCars)), Get("Option.StatsAverageCars.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.RefreshStats)), Get("Option.RefreshStats.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.RefreshStats)), Get("Option.RefreshStats.Desc") },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsCars0)), Get("Option.StatsCars0.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsCars0)), Get("Option.StatsCars0.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsCars1)), Get("Option.StatsCars1.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsCars1)), Get("Option.StatsCars1.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsCars2)), Get("Option.StatsCars2.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsCars2)), Get("Option.StatsCars2.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsCars3Plus)), Get("Option.StatsCars3Plus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsCars3Plus)), Get("Option.StatsCars3Plus.Desc") },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsSessionFlow)), Get("Option.StatsSessionFlow.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsSessionFlow)), Get("Option.StatsSessionFlow.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.StatsMarketPrice)), Get("Option.StatsMarketPrice.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.StatsMarketPrice)), Get("Option.StatsMarketPrice.Desc") },
+
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SelectFamily2Plus)), Get("Option.SelectFamily2Plus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SelectFamily2Plus)), Get("Option.SelectFamily2Plus.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SelectFamily3Plus)), Get("Option.SelectFamily3Plus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SelectFamily3Plus)), Get("Option.SelectFamily3Plus.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.DiagnosticsStatus)), Get("Option.DiagnosticsStatus.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.DiagnosticsStatus)), Get("Option.DiagnosticsStatus.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchDrivers)), Get("Option.SearchDrivers.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchDrivers)), Get("Option.SearchDrivers.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchCars)), Get("Option.SearchCars.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchCars)), Get("Option.SearchCars.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchOnRoad)), Get("Option.SearchOnRoad.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchOnRoad)), Get("Option.SearchOnRoad.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchBuildingDensity)), Get("Option.SearchBuildingDensity.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchBuildingDensity)), Get("Option.SearchBuildingDensity.Desc") },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Settings.SearchViewHint)), Get("Option.SearchViewHint.Label") },
+                { m_Setting.GetOptionDescLocaleID(nameof(Settings.SearchViewHint)), Get("Option.SearchViewHint.Desc") },
+
+                // Dynamic values
+                { LocaleKeys.PresetActiveUS, Get("Option.PresetUS.Label") },
+                { LocaleKeys.PresetActiveEU, Get("Option.PresetEU.Label") },
+                { LocaleKeys.PresetActiveMax, Get("Option.PresetMax.Label") },
+                { LocaleKeys.PresetActiveCustom, Get("Preset.Custom") },
 
                 { LocaleKeys.StatsClickRefresh, Get("Stats.ClickRefresh") },
                 { LocaleKeys.StatsNoCity, Get("Stats.NoCity") },
                 { LocaleKeys.StatsError, Get("Stats.Error") },
-                { LocaleKeys.StatsSummaryFormat, Get("Stats.SummaryFormat") },
-                { LocaleKeys.StatsDistributionFormat, Get("Stats.DistributionFormat") },
-                { LocaleKeys.StatsSessionWithPriceFormat, Get("Stats.SessionWithPriceFormat") },
-                { LocaleKeys.StatsSessionNoPriceFormat, Get("Stats.SessionNoPriceFormat") },
 
                 { LocaleKeys.SearchIdle, Get("Search.Idle") },
                 { LocaleKeys.SearchNoCity, Get("Search.NoCity") },
                 { LocaleKeys.SearchNotFoundFormat, Get("Search.NotFoundFormat") },
-                { LocaleKeys.SearchFoundFormat, Get("Search.FoundFormat") },
+                { LocaleKeys.SearchFound, Get("Search.Found") },
                 { LocaleKeys.SearchViewHintValue, Get("Search.ViewHintValue") },
-                { LocaleKeys.SearchError, Get("Search.Error") }
+                { LocaleKeys.SearchError, Get("Search.Error") },
+
+                { LocaleKeys.DensityLow, Get("Density.Low") },
+                { LocaleKeys.DensityMedium, Get("Density.Medium") },
+                { LocaleKeys.DensityHigh, Get("Density.High") }
             };
         }
 
